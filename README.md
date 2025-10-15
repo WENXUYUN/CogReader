@@ -8,7 +8,7 @@ Decoding natural language text from non-invasive brain signals, such as function
 
 ## Method Overview
 
-### ![Method](/Users/luwentao/Desktop/CogReader/img/Method.png)
+### ![Method](./img/Method.png)
 
 Overview of our proposed method. (a) Stage A: fMRI representation learning; (b) Stage B fMRI-to-text decoding.
 
