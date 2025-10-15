@@ -17,27 +17,20 @@ class Decoder(nn.Module):
         self.summarized_dim = 128
 
 
-        self.config = BartConfig.from_pretrained('/media/test/Lu/Model/facebook/bart-large')
-        self.model = BartForConditionalGeneration.from_pretrained('/media/test/Lu/Model/facebook/bart-large')
+        self.config = BartConfig.from_pretrained('')
+        self.model = BartForConditionalGeneration.from_pretrained('')
         self.final_activation_func = nn.GELU()
         self.generation_head = nn.Sequential(nn.Linear(self.transform_dim, self.BART_dim),
                                              self.final_activation_func)
         self.criterion = nn.CrossEntropyLoss()
-        self.tokenizer = BartTokenizer.from_pretrained('/media/test/Lu/Model/facebook/bart-large')
+        self.tokenizer = BartTokenizer.from_pretrained('')
 
         self.summary_mlp = nn.Sequential(
             nn.Linear(self.BART_dim, 512),
-            nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(512, 256),
-            nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(256, 128),
         )
         self.fusion_layer = nn.Sequential(nn.Linear(self.transform_dim + self.summarized_dim, self.BART_dim),
                                              self.final_activation_func)
         self.initial_summarized_embedding = nn.Parameter(torch.randn(self.BART_dim))
-
 
 
     def forward_training(self, x, labels):
@@ -70,7 +63,6 @@ class Decoder(nn.Module):
 
     def forward_testing(self, x, labels):
         prediction = self.generation_head(x)
-
 
         output_ids = self.model.generate(
             inputs_embeds=prediction,
@@ -114,7 +106,7 @@ class Decoder(nn.Module):
         idx = 0
         for start in range(0, total_tr, tr_step):
             end = min(start + tr_step, total_tr)
-            current_fmri_embedding = fmri_embedding[:, start:end, :]  # 当前 TR 的 embedding
+            current_fmri_embedding = fmri_embedding[:, start:end, :]
 
             if start != 0:
                 expanded_summarized_embedding = summarized_embedding.unsqueeze(1).expand(-1, current_fmri_embedding.size(1), -1)
@@ -166,7 +158,7 @@ class Decoder(nn.Module):
     def forward_test_generation(self, fmri_embedding, labels,sep_labels, train_tr_step):
 
         tr_step = train_tr_step
-        num_beams = 5
+        num_beams =
 
         batch_size, total_tr, embed_dim = fmri_embedding.shape
         all_generated_ids = [[] for _ in range(batch_size)]
@@ -193,9 +185,9 @@ class Decoder(nn.Module):
                 current_labels = current_labels.to(device=fmri_embedding.device).clone().detach()
             else:
                 current_labels = torch.tensor(current_labels).to(device=fmri_embedding.device).clone().detach()
-            decoder_input_ids = shift_tokens_right(
-                current_labels, self.config.pad_token_id, self.config.decoder_start_token_id
-            )
+            # decoder_input_ids = shift_tokens_right(
+            #     current_labels, self.config.pad_token_id, self.config.decoder_start_token_id
+            # )
 
 
             # outputs = self.model(
@@ -233,8 +225,6 @@ class Decoder(nn.Module):
              #'generation': total_loss,
             'output_ids': final_generated_ids
         }
-
-
 
 
 def shift_tokens_right(input_ids: torch.Tensor, pad_token_id: int, decoder_start_token_id: int):
