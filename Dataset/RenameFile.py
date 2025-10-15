@@ -13,10 +13,9 @@ def clean_all_task_folder_names(root_path):
         print(f"Processing subject: {subject}")
         for dir_name in os.listdir(subject_path):
             task_path = os.path.join(subject_path, dir_name)
-            if not os.path.isdir(task_path):  # 跳过非文件夹
+            if not os.path.isdir(task_path):
                 continue
 
-            # 修改任务文件夹名称
             new_name = dir_name.replace("task-", "").replace("_space-fsaverage6", "")
             if new_name != dir_name:
                 new_path = os.path.join(subject_path, new_name)

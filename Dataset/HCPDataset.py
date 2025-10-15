@@ -55,7 +55,7 @@ class TRDataset(Dataset):
         return subject,task,data_list
 
     def get_tokenizer(self):
-            return BartTokenizer.from_pretrained("/media/test/Lu/Model/facebook/bart-large")
+            return BartTokenizer.from_pretrained("")
 
 
 def split_dataset(data, test_size=0.2):
@@ -64,22 +64,12 @@ def split_dataset(data, test_size=0.2):
 
 
 def split_data_by_subject_and_task(data_groups, test_size=0.2, random_state=42):
-    """
-    将数据分组划分为训练集和测试集，确保同一被试同一任务下的数据全在一个集合中。
-
-    :param data_groups: 按被试和任务分组的数据
-    :param test_size: 测试集比例
-    :param random_state: 随机种子
-    :return: 训练集列表，测试集列表
-    """
-    # 将每组数据的索引划分为训练集和测试集
     indices = list(range(len(data_groups)))
     train_indices, test_indices = train_test_split(indices, test_size=test_size, random_state=random_state)
 
     train_data = []
     test_data = []
 
-    # 根据划分结果将数据加入对应集合
     for idx in train_indices:
         _, _, data_list = data_groups[idx]
         train_data.extend(data_list)

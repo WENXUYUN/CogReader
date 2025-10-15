@@ -92,10 +92,6 @@ class TRDataset(Dataset):
             return BartTokenizer.from_pretrained("")
 
 
-def extract_task_base_name(task_name):
-    base_name = re.sub(r'_run-\d+', '', task_name)
-    return base_name
-
 
 def create_dataloader(data_dir,length=10, group_len = 10):
 

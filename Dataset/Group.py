@@ -113,5 +113,4 @@ aligner = TRDataAlignerWithAttention(
     group_size=30
 )
 
-# 运行对齐器
 aligner.run()

@@ -67,10 +67,10 @@ class Decoder(nn.Module):
         output_ids = self.model.generate(
             inputs_embeds=prediction,
             max_length=labels.size(1),
-            num_beams=5,
+            num_beams=,
             do_sample=True,
-            repetition_penalty=5.0,
-            no_repeat_ngram_size=2,
+            repetition_penalty=,
+            no_repeat_ngram_size=,
             early_stopping=True,
         )
 
@@ -203,7 +203,7 @@ class Decoder(nn.Module):
                 max_length=current_labels.size(1),
                 num_beams=num_beams,
                 early_stopping=True,
-                repetition_penalty=6.5,
+                repetition_penalty=,
                 do_sample=True,
             )
 
