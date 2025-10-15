@@ -15,10 +15,10 @@ from Model.STDecoder import STDecoder
 
 
 
-MASK_RATIO = 0.75
-MASK_WEIGHT = 0.7
-EPOCH_NUM = 10
-LR = 1e-4
+MASK_RATIO =
+MASK_WEIGHT =
+EPOCH_NUM =
+LR =
 
 os.environ["CUDA_VISIBLE_DEVICES"] = "3"
 dist.init_process_group("nccl")
@@ -140,9 +140,9 @@ def train(train_loader, val_loader, encoder, encoder_optimizer, encoder_schedule
         print(f"Train MSE Loss: {epoch_loss:.4f}, Time: {epoch_duration:.2f} seconds")
 
         if encoder_scheduler:
-            encoder_scheduler.step()  # 更新学习率
+            encoder_scheduler.step()
         if decoder_scheduler:
-            decoder_scheduler.step()  # 更新学习率
+            decoder_scheduler.step()
 
 
         start_time = time.time()
@@ -195,15 +195,15 @@ def Phase1():
         print("loading data....")
         train_data, val_data = create_dataloader(
             data_dir=data_dir,
-            random_state=39,
-            test_size=0.2,
+            random_state=,
+            test_size=,
             length=len_idx
         )
 
         train_sampler = DistributedSampler(train_data)
         val_sampler = DistributedSampler(val_data)
-        train_loader = DataLoader(train_data, batch_size=2, sampler=train_sampler, num_workers=4)
-        val_loader = DataLoader(val_data, batch_size=2, sampler=val_sampler, num_workers=4)
+        train_loader = DataLoader(train_data, batch_size=, sampler=train_sampler, num_workers=4)
+        val_loader = DataLoader(val_data, batch_size=, sampler=val_sampler, num_workers=4)
 
 
         print("loading data success!!!")
@@ -211,8 +211,8 @@ def Phase1():
         print(f"test dataset: {len(val_loader)}")
         print(f"Processing length: {len_idx}")
 
-        encoder_scheduler = StepLR(encoder_optimizer, step_size=5, gamma=0.5)
-        decoder_scheduler = StepLR(decoder_optimizer, step_size=5, gamma=0.5)
+        encoder_scheduler = StepLR(encoder_optimizer, step_size=, gamma=)
+        decoder_scheduler = StepLR(decoder_optimizer, step_size=, gamma=)
 
         train(train_loader, val_loader, encoder, encoder_optimizer, encoder_scheduler,
               decoder, decoder_optimizer, decoder_scheduler,

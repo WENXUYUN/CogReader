@@ -29,9 +29,8 @@ import editdistance
 from rouge_score import rouge_scorer
 from bert_score import score as bert_score_fn
 
-MASK_RATIO = 0.75
-EPOCH_NUM = 1
-PATCH_SIZE = 1
+
+PATCH_SIZE =
 
 os.environ["CUDA_VISIBLE_DEVICES"] = "1"
 dist.init_process_group("nccl")

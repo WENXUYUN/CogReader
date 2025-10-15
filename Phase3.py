@@ -21,8 +21,8 @@ from bert_score import score
 
 
 
-EPOCH_NUM = 15
-PATCH_SIZE = 1
+EPOCH_NUM =
+PATCH_SIZE =
 # os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 # dist.init_process_group("nccl")
 local_rank = int(os.environ["LOCAL_RANK"])
@@ -368,7 +368,7 @@ def Phase3():
             model_path = ""
             data_dir = ""
             num_epochs = EPOCH_NUM
-            learning_rate = 1e-5
+            learning_rate =
 
             cfg = Config()
             model = STEncoder(cfg,phase2_idx)
@@ -405,8 +405,8 @@ def Phase3():
             print(f"test dataset: {len(test_loader)}")
 
 
-            encode_scheduler = StepLR(encode_optimizer, step_size=5, gamma=0.5)
-            decode_scheduler = StepLR(decode_optimizer, step_size=5, gamma=0.5)
+            encode_scheduler = StepLR(encode_optimizer, step_size=, gamma=)
+            decode_scheduler = StepLR(decode_optimizer, step_size=, gamma=)
 
             train(train_loader, test_loader, model, decoder, tokenizer, encode_optimizer, decode_optimizer, num_epochs,
                   train_sampler, test_sampler, encode_scheduler, decode_scheduler, save_path, task_idx, phase2_idx)

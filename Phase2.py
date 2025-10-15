@@ -15,11 +15,11 @@ from Model.STDecoder import STDecoder
 import math
 
 
-MASK_RATIO = 0.75
-MASK_WEIGHT = 0.7
-RATIO_HIGHEST_ATTENTION = 0.4
-EPOCH_NUM = 20
-LR = 1e-5
+MASK_RATIO =
+MASK_WEIGHT =
+RATIO_HIGHEST_ATTENTION =
+EPOCH_NUM =
+LR =
 
 
 
@@ -36,10 +36,10 @@ def zscore_and_remove_nan(batch_data):
 
     batch_data_cpu = np.nan_to_num(batch_data_cpu, nan=0.0, posinf=np.finfo(np.float32).max, neginf=np.finfo(np.float32).min)
 
-    mean = np.nanmean(batch_data_cpu, axis=1, keepdims=True)  # (batch_size, 1, num_nodes)
-    std = np.nanstd(batch_data_cpu, axis=1, keepdims=True)  # (batch_size, 1, num_nodes)
+    mean = np.nanmean(batch_data_cpu, axis=1, keepdims=True)
+    std = np.nanstd(batch_data_cpu, axis=1, keepdims=True)
 
-    zscore_data = (batch_data_cpu - mean) / (std + 1e-6)  # 避免除以 0
+    zscore_data = (batch_data_cpu - mean) / (std + 1e-6)
 
     zscore_data = np.nan_to_num(zscore_data, nan=0.0)
 
@@ -126,7 +126,7 @@ def train(train_loader, test_loader, encoder, encoder_optimizer, encoder_schedul
           num_epochs,train_sampler,test_sampler,save_path=""):
     loss_list = []
     test_loss_list = []
-    best_loss = float('inf')  # 用于保存最优验证集损失
+    best_loss = float('inf')
     for epoch in range(num_epochs):
         train_sampler.set_epoch(epoch)
         test_sampler.set_epoch(epoch)
@@ -145,9 +145,9 @@ def train(train_loader, test_loader, encoder, encoder_optimizer, encoder_schedul
 
         # 学习率调整
         if encoder_scheduler:
-            encoder_scheduler.step()  # 更新学习率
+            encoder_scheduler.step()
         if decoder_scheduler:
-            decoder_scheduler.step()  # 更新学习率
+            decoder_scheduler.step()
 
         start_time = time.time()
         test_loss = validate_one_epoch(test_loader, encoder,decoder,epoch)
@@ -190,7 +190,7 @@ def Phase2():
         os.makedirs(Model_path, exist_ok=True)
 
         num_epochs = EPOCH_NUM
-        learning_rate = 1e-5
+        learning_rate =
 
         cfg = Config()
         encoder = STEncoder(cfg, len_idx)
@@ -216,15 +216,15 @@ def Phase2():
 
         train_sampler = DistributedSampler(train_data)
         test_sampler = DistributedSampler(test_data)
-        train_loader = DataLoader(train_data, batch_size=1, sampler=train_sampler, num_workers=4)
-        test_loader = DataLoader(test_data, batch_size=1, sampler=test_sampler, num_workers=4)
+        train_loader = DataLoader(train_data, batch_size=, sampler=train_sampler, num_workers=4)
+        test_loader = DataLoader(test_data, batch_size=, sampler=test_sampler, num_workers=4)
 
         print("loading data success!!!")
         print(f"train dataset: {len(train_loader)}")
         print(f"test dataset: {len(test_loader)}")
 
-        encoder_scheduler = StepLR(encoder_optimizer, step_size=5, gamma=0.5)
-        decoder_scheduler = StepLR(decoder_optimizer, step_size=5, gamma=0.5)
+        encoder_scheduler = StepLR(encoder_optimizer, step_size=, gamma=)
+        decoder_scheduler = StepLR(decoder_optimizer, step_size=, gamma=)
 
         train(train_loader, test_loader, encoder, encoder_optimizer, encoder_scheduler,
               decoder, decoder_optimizer, decoder_scheduler,
