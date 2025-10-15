@@ -287,8 +287,7 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
           train_sampler, val_sampler, encode_scheduler=None, decode_scheduler=None, save_path=None,task_idx=0,phase2_idx=0):
     data_len = len(train_loader)
     loss_list = []
-    test_loss_list = []
-    best_loss = float('inf')
+    best_metric = float('inf')
 
     for epoch in range(num_epochs):
         train_sampler.set_epoch(epoch)
@@ -337,15 +336,16 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
         print(f"Test BERTScore Recall: {val_bert_r}")
         print(f"Test BERTScore F1 Score: {val_bert_f}")
 
-        test_loss_list.append(val_loss)
+
+        val_metric =  0.* val_loss +  0.* val_bleu_1 +  0.* val_rouge_r + 0. * val_bert_r
 
         # 保存最优模型
-        if val_loss < best_loss:
-            best_loss = val_loss
+        if val_metric < best_metric:
+            best_metric = val_loss
             torch.save(model.state_dict(), save_path + 'Model/encoder.pth')
             torch.save(decoder.state_dict(), save_path + 'Model/decoder.pth')
 
-            print(f"Model saved with validation loss: {val_loss:.4f}")
+            print(f"Model saved with validation metric: {val_metric:.4f}")
 
 
 def load_model(model, save_path):

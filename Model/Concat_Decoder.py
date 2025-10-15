@@ -226,6 +226,87 @@ class Decoder(nn.Module):
             'output_ids': final_generated_ids
         }
 
+    def forward_train(self, fmri_embedding, labels, sep_labels, ratio,train_tr_step, global_step=None, total_train_steps=None):
+        tr_step = train_tr_step
+        batch_size, total_tr, embed_dim = fmri_embedding.shape
+        all_generated_ids = [[] for _ in range(batch_size)]
+        summarized_embedding = self.initial_summarized_embedding.unsqueeze(0).expand(batch_size, -1)
+        total_loss = 0.0
+        idx = 0
+
+        if global_step is not None and total_train_steps is not None:
+            self.sampling_prob = min(1.0, global_step / (
+                        total_train_steps * ratio)) if global_step < total_train_steps * ratio else 1.0
+        else:
+            self.sampling_prob = 0.0
+
+        for start in range(0, total_tr, tr_step):
+            end = min(start + tr_step, total_tr)
+            current_fmri_embedding = fmri_embedding[:, start:end, :]
+
+            if start != 0:
+                expanded_summarized_embedding = summarized_embedding.unsqueeze(1).expand(-1,current_fmri_embedding.size(1),-1)
+                expanded_summarized_embedding = self.summary_mlp(expanded_summarized_embedding)
+                combined_embedding = torch.cat([current_fmri_embedding, expanded_summarized_embedding], dim=-1)
+                fused_embedding = self.fusion_layer(combined_embedding)
+            else:
+                current_fmri_embedding = self.generation_head(current_fmri_embedding)
+                fused_embedding = current_fmri_embedding
+
+            current_labels = sep_labels[idx]
+            if isinstance(current_labels, torch.Tensor):
+                current_labels = current_labels.to(device=fmri_embedding.device).clone().detach()
+            else:
+                current_labels = torch.tensor(current_labels, device=fmri_embedding.device).clone().detach()
+
+            decoder_input_ids_teacher = shift_tokens_right(
+                current_labels, self.config.pad_token_id, self.config.decoder_start_token_id
+            )
+
+            if self.sampling_prob > 0:
+                with torch.no_grad():
+                    dummy_outputs = self.model(
+                        inputs_embeds=fused_embedding,
+                        decoder_input_ids=decoder_input_ids_teacher,
+                        return_dict=True
+                    )
+                    dummy_logits = dummy_outputs.logits
+                    dummy_preds = torch.argmax(dummy_logits, dim=-1)
+
+                sample_mask = torch.rand(decoder_input_ids_teacher.shape,
+                                         device=fmri_embedding.device) < self.sampling_prob
+                sample_mask[:, 0] = False
+
+                decoder_input_ids = torch.where(sample_mask, dummy_preds, decoder_input_ids_teacher)
+            else:
+                decoder_input_ids = decoder_input_ids_teacher
+
+            outputs = self.model(
+                inputs_embeds=fused_embedding,
+                labels=current_labels,
+                decoder_input_ids=decoder_input_ids,
+                return_dict=True,
+                output_attentions=True,
+            )
+
+            lm_loss = outputs.loss
+            total_loss += lm_loss
+
+            probs = outputs.logits.softmax(dim=-1)
+            _, predictions = probs.topk(1, dim=-1)
+            output_ids = torch.squeeze(predictions, dim=-1)
+
+            for i, ids in enumerate(output_ids):
+                all_generated_ids[i].append(ids)
+
+            summarized_embedding = self.generate_summarized_embedding(output_ids)
+            idx += 1
+
+        final_generated_ids = [torch.cat(ids, dim=0) for ids in all_generated_ids]
+
+        return {'generation': total_loss, 'output_ids': final_generated_ids}
+
+
 
 def shift_tokens_right(input_ids: torch.Tensor, pad_token_id: int, decoder_start_token_id: int):
     shifted_input_ids = input_ids.new_zeros(input_ids.shape)
