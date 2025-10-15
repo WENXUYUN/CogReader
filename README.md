@@ -29,7 +29,7 @@ Overview of our proposed method. (a) Stage A: fMRI representation learning; (b) 
 
 ### Stage A: fMRI
 
-In StageA, we first pre-trainBrain Encoder and Brain Decoder with a MSE loss to learn fMRI representations from fMRI data from HCP S1200. 
+In StageA, we first pre-train Brain Encoder and Brain Decoder with a MSE loss to learn fMRI representations from fMRI data from HCP S1200. 
 
 **Preparing**
 
