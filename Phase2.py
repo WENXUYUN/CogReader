@@ -143,7 +143,6 @@ def train(train_loader, test_loader, encoder, encoder_optimizer, encoder_schedul
         print(f"Train MSE Loss: {epoch_loss:.4f}, Time: {epoch_duration:.2f} seconds")
 
 
-        # 学习率调整
         if encoder_scheduler:
             encoder_scheduler.step()
         if decoder_scheduler:

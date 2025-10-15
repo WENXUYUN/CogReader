@@ -127,7 +127,7 @@ def train_one_epoch(train_loader, model, decoder, tokenizer, encode_optimizer, d
 
         fMRI_embedding = torch.cat(all_embeddings, dim=1)
 
-        output_dict = decoder.module.forward_train_generation(fMRI_embedding, labels, sep_labels, phase2_idx)
+        output_dict = decoder.module.forward_train(fMRI_embedding, labels, sep_labels, phase2_idx)
 
         loss = output_dict['generation']
         loss.backward()
@@ -154,7 +154,6 @@ def train_one_epoch(train_loader, model, decoder, tokenizer, encode_optimizer, d
         target_texts = subject_target_texts[subj_id]
         output_texts = subject_output_texts[subj_id]
 
-        # 计算 BLEU 和 ROUGE
         bleu = my_bleu(target_texts, output_texts)
         rouge = ROUGE(target_texts, output_texts)
         subject_scores[subj_id] = {
@@ -178,8 +177,6 @@ def train_one_epoch(train_loader, model, decoder, tokenizer, encode_optimizer, d
     rouge_p = np.mean(epoch_rouge_p)
     rouge_f = np.mean(epoch_rouge_f)
 
-
-    dist.barrier()
 
     return epoch_loss.item(), bleu_1, bleu_2, bleu_3, bleu_4, rouge_r, rouge_p, rouge_f
 
@@ -290,8 +287,6 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
     best_metric = float('inf')
 
     for epoch in range(num_epochs):
-        train_sampler.set_epoch(epoch)
-        val_sampler.set_epoch(epoch)
 
         print(f"Epoch {epoch + 1}/{num_epochs}")
         start_time = time.time()
@@ -314,7 +309,6 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
         print(f"Train ROUGE-Precision Score: {rouge_p}")
         print(f"Train ROUGE-fmeasure Score: {rouge_f}")
 
-        # 学习率调整
         if encode_scheduler:
             encode_scheduler.step()
         if decode_scheduler:
@@ -336,10 +330,8 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
         print(f"Test BERTScore Recall: {val_bert_r}")
         print(f"Test BERTScore F1 Score: {val_bert_f}")
 
-
         val_metric =  0.* val_loss +  0.* val_bleu_1 +  0.* val_rouge_r + 0. * val_bert_r
 
-        # 保存最优模型
         if val_metric < best_metric:
             best_metric = val_loss
             torch.save(model.state_dict(), save_path + 'Model/encoder.pth')

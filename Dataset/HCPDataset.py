@@ -5,12 +5,12 @@ from sklearn.model_selection import train_test_split
 from transformers import BartTokenizer, BartModel
 import numpy as np
 
-Limit = 4000
+
 class TRDataset(Dataset):
     def __init__(self, root_dir,length):
         self.root_dir = root_dir
         self.tokenizer = self.get_tokenizer()
-        self.max_len = 50
+        self.max_len =
         self.length = length
         self.data = self.load_data()
 

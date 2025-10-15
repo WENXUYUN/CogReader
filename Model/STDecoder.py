@@ -15,7 +15,6 @@ class STDecoder(nn.Module):
 
         self.feature_dim = 1
 
-        # Decoder
         self.linear3 = nn.Linear(cfg.tf_embed_dim, cfg.decoder_embed_dim)
         self.decoder = Decoder(cfg.decoder_embed_dim, cfg.decoder_num_heads, cfg.decoder_num_layers)
         self.decoder_pos_embed = nn.Parameter(torch.zeros(1, cfg.max_num_pos, cfg.decoder_embed_dim), requires_grad=False)
@@ -30,7 +29,6 @@ class STDecoder(nn.Module):
         self.decoder_pos_embed.data.copy_(decoder_pos_embed.float().unsqueeze(0))
 
 
-
     def reconstruct_phase1(self, x):
         batch_size, num_time_points, _ = x.shape
 
@@ -42,8 +40,6 @@ class STDecoder(nn.Module):
         recon_x = recon_x.view(batch_size, num_time_points, self.num_nodes, -1)
         reconx = self.decoder_linear(recon_x).squeeze(-1)
         return reconx
-
-
 
 
     def forward_phase2(self, x, tr_weights, mask_ratio=0.5,ratio_highest_attention=0.5):
