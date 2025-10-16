@@ -330,7 +330,7 @@ def train(train_loader, val_loader, model, decoder, tokenizer, encode_optimizer,
         print(f"Test BERTScore Recall: {val_bert_r}")
         print(f"Test BERTScore F1 Score: {val_bert_f}")
 
-        val_metric =  0.* val_loss +  0.* val_bleu_1 +  0.* val_rouge_r + 0. * val_bert_r
+        val_metric =  0.* val_loss -  0.* val_bleu_1 -  0.* val_rouge_r - 0. * val_bert_r
 
         if val_metric < best_metric:
             best_metric = val_loss
