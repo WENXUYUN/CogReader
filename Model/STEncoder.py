@@ -52,12 +52,10 @@ class STEncoder(nn.Module):
 
         for i in range(batch):
             masked_indices = random.sample(range(total_elements), num_masked_elements)
-
             for idx in masked_indices:
                 t = idx // num_nodes
                 n = idx % num_nodes
                 mask[i, t, n] = 1
-
 
         masked_x = x.clone()
         masked_x[mask.bool()] = self.mask_token
@@ -78,9 +76,7 @@ class STEncoder(nn.Module):
         for i in range(batch):
             all_indices = list(range(num_time_points))
             random_masked_indices = random.sample(all_indices, num_masked_time_points)
-
             selected_attn_weights = attn_weights[i][random_masked_indices]
-
             sorted_indices = torch.argsort(selected_attn_weights, descending=True)
             high_attention_indices = [random_masked_indices[idx] for idx in sorted_indices[:num_high_attention]]
             low_attention_indices = [random_masked_indices[idx] for idx in sorted_indices[num_high_attention:]]
