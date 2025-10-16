@@ -26,7 +26,6 @@ class Decoder(nn.Module):
         self.tokenizer = BartTokenizer.from_pretrained('')
 
         self.summary_mlp = nn.Sequential(
-            nn.Linear(self.BART_dim, 512),
         )
         self.fusion_layer = nn.Sequential(nn.Linear(self.transform_dim + self.summarized_dim, self.BART_dim),
                                              self.final_activation_func)
@@ -81,8 +80,6 @@ class Decoder(nn.Module):
             'generation': loss,
             'output_ids': output_ids
         }
-
-
 
     def generate_summarized_embedding(self, output_ids):
         output_ids = output_ids.masked_fill(output_ids == self.tokenizer.pad_token_id, 0)

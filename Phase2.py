@@ -176,7 +176,6 @@ def Phase2():
     length_list = []
     for len_idx in length_list:
         data_dir = ""
-
         save_path = ""
 
         encoder_path = ""
