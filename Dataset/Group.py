@@ -108,9 +108,9 @@ aligner = TRDataAlignerWithAttention(
     output_dir=output_dir,
     tokenizer=tokenizer,
     model=model,
-    max_len=512,
-    TR=1.5,
-    group_size=30
+    max_len=,
+    TR=,
+    group_size=
 )
 
 aligner.run()

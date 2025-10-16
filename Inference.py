@@ -133,11 +133,11 @@ def validate_one_epoch(valid_loader, model, decoder, tokenizer,phase3_idx,phase2
             for start in range(0, phase2_idx, phase3_idx):
                 end = min(start + phase3_idx, phase2_idx)
                 fMRI_surface = batch[:, start:end, :]
-                fmri_embedding_projected = model.module.forward_generation(fMRI_surface)
+                fmri_embedding_projected = model.forward_generation(fMRI_surface)
                 all_embeddings.append(fmri_embedding_projected)
 
             fMRI_embedding = torch.cat(all_embeddings, dim=1)
-            output_dict = decoder.module.forward_test_generation(fMRI_embedding, labels, sep_labels,phase3_idx)
+            output_dict = decoder.forward_test_generation(fMRI_embedding, labels, sep_labels,phase3_idx)
             loss = output_dict['generation']
             epoch_loss += loss.item()
 
@@ -239,12 +239,10 @@ def Inference(Encoder_Path,Decoder_Path,save_path,task_id):
         cfg = Config()
         model = STEncoder(cfg,phase3_idx)
         model = model.to(local_rank)
-        model = DDP(model, device_ids=[local_rank])
         model = load_model(model, Encoder_Path)
 
         decoder = Decoder()
         decoder = decoder.to(local_rank)
-        decoder = DDP(decoder, device_ids=[local_rank])
         decoder = load_model(decoder, Decoder_Path)
 
         tokenizer = BartTokenizer.from_pretrained("")

@@ -28,7 +28,7 @@ PATCH_SIZE =
 local_rank = int(os.environ["LOCAL_RANK"])
 rank = int(os.environ["RANK"])
 torch.cuda.set_device(local_rank)
-world_size = dist.get_world_size()  # 获取进程总数
+world_size = dist.get_world_size()
 
 
 def compute_bertscore(references, hypotheses):
@@ -122,12 +122,12 @@ def train_one_epoch(train_loader, model, decoder, tokenizer, encode_optimizer, d
         for start in range(0, task_idx, phase2_idx):
             end = min(start + phase2_idx, task_idx)
             fMRI_surface = batch[:, start:end, :]
-            fmri_embedding_projected = model.module.forward_generation(fMRI_surface)
+            fmri_embedding_projected = model.forward_generation(fMRI_surface)
             all_embeddings.append(fmri_embedding_projected)
 
         fMRI_embedding = torch.cat(all_embeddings, dim=1)
 
-        output_dict = decoder.module.forward_train(fMRI_embedding, labels, sep_labels, phase2_idx)
+        output_dict = decoder.forward_train_generation(fMRI_embedding, labels, sep_labels, phase2_idx)
 
         loss = output_dict['generation']
         loss.backward()
@@ -216,12 +216,12 @@ def validate_one_epoch(valid_loader, model, decoder, tokenizer,task_idx,phase2_i
             for start in range(0, task_idx, phase2_idx):
                 end = min(start + phase2_idx, task_idx)
                 fMRI_surface = batch[:, start:end, :]
-                fmri_embedding_projected = model.module.forward_generation(fMRI_surface)
+                fmri_embedding_projected = model.forward_generation(fMRI_surface)
                 all_embeddings.append(fmri_embedding_projected)
 
             fMRI_embedding = torch.cat(all_embeddings, dim=1)
 
-            output_dict = decoder.module.forward_test_generation(fMRI_embedding,labels, sep_labels,phase2_idx)
+            output_dict = decoder.forward_test_generation(fMRI_embedding,labels, sep_labels,phase2_idx)
 
             loss = output_dict['generation']
             epoch_loss += loss.item()
@@ -365,12 +365,10 @@ def Phase3():
             cfg = Config()
             model = STEncoder(cfg,phase2_idx)
             model = model.to(local_rank)
-            model = DDP(model, device_ids=[local_rank])
             model = load_model(model, model_path)
 
             decoder = Decoder()
             decoder = decoder.to(local_rank)
-            decoder = DDP(decoder, device_ids=[local_rank])
             tokenizer = BartTokenizer.from_pretrained("")
 
             encode_optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)

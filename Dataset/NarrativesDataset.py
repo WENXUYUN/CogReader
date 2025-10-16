@@ -6,7 +6,6 @@ from sklearn.model_selection import train_test_split
 from transformers import BartTokenizer, BartModel
 import numpy as np
 
-Limit = 4000
 class TRDataset(Dataset):
     def __init__(self, root_dir, length,group_len):
         self.root_dir = root_dir

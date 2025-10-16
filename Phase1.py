@@ -76,8 +76,8 @@ def train_one_epoch(train_loader, encoder, encoder_optimizer, decoder, decoder_o
         batch = torch.cat((x_l, x_r), dim=-1)
         batch =zscore_and_remove_nan(batch_data=batch)
 
-        fMRI_embed, mask = encoder.module.forward_phase1(batch, mask_ratio=MASK_RATIO)
-        reconstructed = decoder.module.reconstruct_phase1(fMRI_embed)
+        fMRI_embed, mask = encoder.forward_phase1(batch, mask_ratio=MASK_RATIO)
+        reconstructed = decoder.reconstruct_phase1(fMRI_embed)
         loss = compute_weighted_mse_loss(batch, reconstructed, mask,mask_weight=MASK_WEIGHT)
         loss.backward()
         encoder_optimizer.step()
@@ -107,8 +107,8 @@ def validate_one_epoch(valid_loader, encoder,decoder):
             batch = torch.cat((x_l, x_r), dim=-1)
             batch = zscore_and_remove_nan(batch_data=batch)
 
-            fMRI_embed, mask = encoder.module.forward_phase1(batch, mask_ratio=MASK_RATIO)
-            reconstructed = decoder.module.reconstruct_phase1(fMRI_embed)
+            fMRI_embed, mask = encoder.forward_phase1(batch, mask_ratio=MASK_RATIO)
+            reconstructed = decoder.reconstruct_phase1(fMRI_embed)
 
             loss = compute_weighted_mse_loss(batch, reconstructed, mask, mask_weight=MASK_WEIGHT)
             epoch_loss += loss.item()
@@ -182,11 +182,9 @@ def Phase1():
         cfg = Config()
         encoder = STEncoder(cfg,len_idx)
         encoder = encoder.to(local_rank)
-        encoder = DDP(encoder, device_ids=[local_rank])
 
         decoder = STDecoder(cfg,len_idx)
         decoder = decoder.to(local_rank)
-        decoder = DDP(decoder, device_ids=[local_rank])
 
         encoder_optimizer = torch.optim.Adam(encoder.parameters(), lr=learning_rate)
         decoder_optimizer = torch.optim.Adam(decoder.parameters(), lr=learning_rate)
