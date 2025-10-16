@@ -90,7 +90,7 @@ class Decoder(nn.Module):
 
         with torch.no_grad():
             encoder_outputs = self.model.model.encoder(**tokenized)
-            summarized_embedding = encoder_outputs.last_hidden_state.mean(dim=1)  # 或用其他策略
+            summarized_embedding = encoder_outputs.last_hidden_state.mean(dim=1)
         return summarized_embedding
 
 

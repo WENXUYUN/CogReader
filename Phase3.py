@@ -70,7 +70,6 @@ def ROUGE(truth, pred):
     return rouge_scores
 
 
-
 def zscore_and_remove_nan(batch_data):
     batch_data_cpu = batch_data.cpu().numpy()
 
