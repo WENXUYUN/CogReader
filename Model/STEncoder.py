@@ -17,10 +17,10 @@ class STEncoder(nn.Module):
 
 
         self.spatial_linear = nn.Linear(self.feature_dim, cfg.sf_embed_dim)
-        self.sf_pos_embed = nn.Parameter(torch.zeros(1, self.num_nodes, cfg.sf_embed_dim), requires_grad=False)
+        self.sf_pos_embed = nn.Parameter(torch.zeros(1, self.num_nodes, cfg.sf_embed_dim), requires_grad=True)
         self.sfl = SpatialTransformer(cfg.sf_embed_dim, cfg.sf_num_heads, cfg.sf_num_layers)
-
-        self.tf_pos_embed = nn.Parameter(torch.zeros(1, self.num_time_points, cfg.tf_embed_dim), requires_grad=False)
+        
+        self.tf_pos_embed = nn.Parameter(torch.zeros(1, self.num_time_points, cfg.tf_embed_dim), requires_grad=True)
 
         self.temporal_linear = nn.Linear(self.num_nodes * cfg.sf_embed_dim, cfg.tf_embed_dim)
         self.tfl = TemporalTransformer(cfg.tf_embed_dim, cfg.tf_num_heads, cfg.tf_num_layers)
