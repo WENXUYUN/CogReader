@@ -1,5 +1,5 @@
 import torch
-from transformers import BartTokenizer, BartConfig, BartForConditionalGeneration, BartModel,BertPreTrainedModel, BertModel,BertConfig
+from transformers import BartTokenizer, BartConfig, BartForConditionalGeneration, BartModel,BertPreTrainedModel,BertConfig,BertTokenizer,BertModel
 from transformers.models.bart.modeling_bart import BartDecoder, BartDecoderLayer
 from transformers.modeling_outputs import ModelOutput
 from dataclasses import dataclass
@@ -23,13 +23,16 @@ class Decoder(nn.Module):
         self.generation_head = nn.Sequential(nn.Linear(self.transform_dim, self.BART_dim),
                                              self.final_activation_func)
         self.criterion = nn.CrossEntropyLoss()
-        self.tokenizer = BartTokenizer.from_pretrained('')
+        self.tokenizer = BertTokenizer.from_pretrained('')
+
+        self.bert_tokenizer = BertTokenizer.from_pretrained('')
+        self.bert_model = BertModel.from_pretrained('')
 
         self.summary_mlp = nn.Sequential(
         )
         self.fusion_layer = nn.Sequential(nn.Linear(self.transform_dim + self.summarized_dim, self.BART_dim),
                                              self.final_activation_func)
-        self.initial_summarized_embedding = nn.Parameter(torch.randn(self.BART_dim))
+        self.initial_summarized_embedding = nn.Parameter(torch.randn(self.Bert_dim))
 
 
     def forward_training(self, x, labels):
@@ -86,11 +89,12 @@ class Decoder(nn.Module):
 
         texts = self.tokenizer.batch_decode(output_ids, skip_special_tokens=True)
 
-        tokenized = self.tokenizer(texts, return_tensors="pt", padding=True, truncation=True).to(self.model.device)
+        tokenized = self.bert_tokenizer(texts, return_tensors="pt", padding=True, truncation=True).to(self.model.device)
 
         with torch.no_grad():
-            encoder_outputs = self.model.model.encoder(**tokenized)
-            summarized_embedding = encoder_outputs.last_hidden_state.mean(dim=1)
+            bert_outputs = self.bert_model(**tokenized)
+            summarized_embedding = bert_outputs.pooler_output
+
         return summarized_embedding
 
 
