@@ -386,8 +386,8 @@ def Phase3():
 
             train_sampler = DistributedSampler(train_data)
             test_sampler = DistributedSampler(test_data)
-            train_loader = DataLoader(train_data, batch_size=PATCH_SIZE, sampler=train_sampler, num_workers=4)
-            test_loader = DataLoader(test_data, batch_size=PATCH_SIZE, sampler=test_sampler, num_workers=4)
+            train_loader = DataLoader(train_data, batch_size=PATCH_SIZE, sampler=train_sampler, num_workers=)
+            test_loader = DataLoader(test_data, batch_size=PATCH_SIZE, sampler=test_sampler, num_workers=)
 
             print("loading data success!!!")
             print(f"train dataset: {len(train_loader)}")
