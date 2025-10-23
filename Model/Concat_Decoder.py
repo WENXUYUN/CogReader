@@ -193,10 +193,10 @@ class Decoder(nn.Module):
                 do_sample=True,
             )
 
-            loss_fct = nn.CrossEntropyLoss()
-            loss = loss_fct(generated_ids, labels.view(-1))
+            #loss_fct = nn.CrossEntropyLoss()
+            #loss = loss_fct(generated_ids, labels.view(-1))
 
-            total_loss += loss
+            #total_loss += loss
 
             for i, ids in enumerate(generated_ids):
                 all_generated_ids[i].append(ids)
