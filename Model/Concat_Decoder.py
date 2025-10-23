@@ -23,7 +23,7 @@ class Decoder(nn.Module):
         self.generation_head = nn.Sequential(nn.Linear(self.transform_dim, self.BART_dim),
                                              self.final_activation_func)
         self.criterion = nn.CrossEntropyLoss()
-        self.tokenizer = BertTokenizer.from_pretrained('')
+        self.tokenizer = BartTokenizer.from_pretrained('')
 
         self.bert_tokenizer = BertTokenizer.from_pretrained('')
         self.bert_model = BertModel.from_pretrained('')
